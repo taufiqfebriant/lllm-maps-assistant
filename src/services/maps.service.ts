@@ -6,6 +6,9 @@ export interface PlaceResult {
   lat: number;
   lng: number;
   mapsUrl: string;
+  embedUrl?: string;
+  staticMapUrl?: string;
+  htmlSnippet?: string;
   address?: string;
   rating?: number;
 }
@@ -52,6 +55,20 @@ export class MapsService {
     return `https://www.google.com/maps/search/?api=1&query=${encodedName}&query_place_id=`;
   }
 
+  private buildEmbedUrl(lat: number, lng: number, name: string): string {
+    const encodedName = encodeURIComponent(name);
+    return `https://www.google.com/maps/embed/v1/place?key=${this.apiKey}&q=${encodedName}&center=${lat},${lng}&zoom=15`;
+  }
+
+  private buildStaticMapUrl(lat: number, lng: number, name: string): string {
+    const encodedName = encodeURIComponent(name);
+    return `https://maps.googleapis.com/maps/api/staticmap?center=${lat},${lng}&zoom=15&size=600x300&markers=color:red%7C${lat},${lng}&key=${this.apiKey}`;
+  }
+
+  private buildHtmlSnippet(embedUrl: string, name: string): string {
+    return `<iframe width="100%" height="250" style="border:0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="${embedUrl}"></iframe>`;
+  }
+
   async searchPlaces(query: string, location: string, maxResults = 5): Promise<MapsResponse> {
     if (!this.apiKey || this.apiKey === "DUMMY_API_KEY_FOR_DEV") {
       return {
@@ -95,18 +112,28 @@ export class MapsService {
         };
       }
 
-      const places: PlaceResult[] = data.results.slice(0, maxResults).map((place) => ({
-        name: place.name,
-        lat: place.geometry.location.lat,
-        lng: place.geometry.location.lng,
-        mapsUrl: this.buildMapsUrl(
-          place.geometry.location.lat,
-          place.geometry.location.lng,
-          place.name
-        ),
-        address: place.formatted_address,
-        rating: place.rating,
-      }));
+      const places: PlaceResult[] = data.results.slice(0, maxResults).map((place) => {
+        const lat = place.geometry.location.lat;
+        const lng = place.geometry.location.lng;
+        const name = place.name;
+
+        const mapsUrl = this.buildMapsUrl(lat, lng, name);
+        const embedUrl = this.buildEmbedUrl(lat, lng, name);
+        const staticMapUrl = this.buildStaticMapUrl(lat, lng, name);
+        const htmlSnippet = this.buildHtmlSnippet(embedUrl, name);
+
+        return {
+          name,
+          lat,
+          lng,
+          mapsUrl,
+          embedUrl,
+          staticMapUrl,
+          htmlSnippet,
+          address: place.formatted_address,
+          rating: place.rating,
+        };
+      });
 
       return { success: true, data: places };
     } catch (error) {
