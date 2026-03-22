@@ -67,6 +67,46 @@ const app = new Elysia()
       }),
     }
   )
+  .post(
+    "/chat",
+    async ({ body }) => {
+      const llmResult = await llmService.parseLocationQuery(body.prompt);
+
+      if (!llmResult.success) {
+        return {
+          success: false,
+          error: llmResult.error,
+          code: llmResult.code,
+        };
+      }
+
+      const mapsResult = await mapsService.searchPlaces(
+        llmResult.data.query,
+        llmResult.data.location
+      );
+
+      if (!mapsResult.success) {
+        return {
+          success: false,
+          error: mapsResult.error,
+          code: mapsResult.code,
+        };
+      }
+
+      return {
+        success: true,
+        data: {
+          parsed: llmResult.data,
+          places: mapsResult.data,
+        },
+      };
+    },
+    {
+      body: t.Object({
+        prompt: t.String(),
+      }),
+    }
+  )
   .listen(3000);
 
 console.log(
