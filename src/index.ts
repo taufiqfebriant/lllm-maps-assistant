@@ -1,5 +1,6 @@
 import { Elysia, t } from "elysia";
 import { llmService } from "./services/llm.service";
+import { mapsService } from "./services/maps.service";
 
 const app = new Elysia()
   .get("/", () => "Hello Elysia")
@@ -33,6 +34,36 @@ const app = new Elysia()
     {
       body: t.Object({
         prompt: t.String(),
+      }),
+    }
+  )
+  .get("/health/maps", async () => {
+    const health = await mapsService.healthCheck();
+    return health;
+  })
+  .post(
+    "/test/maps",
+    async ({ body }) => {
+      const result = await mapsService.searchPlaces(body.query, body.location, body.maxResults);
+
+      if (!result.success) {
+        return {
+          success: false,
+          error: result.error,
+          code: result.code,
+        };
+      }
+
+      return {
+        success: true,
+        data: result.data,
+      };
+    },
+    {
+      body: t.Object({
+        query: t.String(),
+        location: t.String(),
+        maxResults: t.Optional(t.Number()),
       }),
     }
   )
