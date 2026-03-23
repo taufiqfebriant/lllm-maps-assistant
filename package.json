@@ -7,7 +7,10 @@
   },
   "dependencies": {
     "@elysiajs/cors": "^1.4.1",
-    "elysia": "latest"
+    "@logtape/elysia": "^2.0.4",
+    "@logtape/logtape": "^2.0.4",
+    "elysia": "latest",
+    "elysia-rate-limit": "^4.5.1"
   },
   "devDependencies": {
     "bun-types": "latest"
