@@ -1,8 +1,15 @@
 import { Elysia, t } from "elysia";
+import cors from "@elysiajs/cors";
 import { llmService } from "./services/llm.service";
 import { mapsService } from "./services/maps.service";
 
 const app = new Elysia()
+  .use(cors({
+    origin: true,
+    methods: ["GET", "POST", "OPTIONS", "HEAD"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
+    credentials: true,
+  }))
   .get("/", () => "Hello Elysia")
   .get("/health", () => ({
     status: "healthy",
