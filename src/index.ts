@@ -1,9 +1,8 @@
-import { Elysia, t, status } from "elysia";
+import { Elysia, t } from "elysia";
 import cors from "@elysiajs/cors";
 import { rateLimit } from "elysia-rate-limit";
 import { configure, getConsoleSink } from "@logtape/logtape";
 import { elysiaLogger } from "@logtape/elysia";
-import { llmService } from "./services/llm.service";
 import { mapsService } from "./services/maps.service";
 
 await configure({
@@ -42,70 +41,11 @@ const app = new Elysia()
       code: 500,
     };
   })
-  .get("/", () => "Hello Elysia")
   .get("/health", () => ({
     status: "healthy",
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
   }))
-  .get("/health/llm", async () => {
-    const health = await llmService.healthCheck();
-    return health;
-  })
-  .post(
-    "/test/llm",
-    async ({ body }) => {
-      const result = await llmService.parseLocationQuery(body.prompt);
-
-      if (!result.success) {
-        return {
-          success: false,
-          error: result.error,
-          code: result.code,
-        };
-      }
-
-      return {
-        success: true,
-        data: result.data,
-      };
-    },
-    {
-      body: t.Object({
-        prompt: t.String(),
-      }),
-    }
-  )
-  .get("/health/maps", async () => {
-    const health = await mapsService.healthCheck();
-    return health;
-  })
-  .post(
-    "/test/maps",
-    async ({ body }) => {
-      const result = await mapsService.searchPlaces(body.query, body.location, body.maxResults);
-
-      if (!result.success) {
-        return {
-          success: false,
-          error: result.error,
-          code: result.code,
-        };
-      }
-
-      return {
-        success: true,
-        data: result.data,
-      };
-    },
-    {
-      body: t.Object({
-        query: t.String(),
-        location: t.String(),
-        maxResults: t.Optional(t.Number()),
-      }),
-    }
-  )
   .post(
     "/chat",
     async ({ body }) => {
