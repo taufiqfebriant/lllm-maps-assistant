@@ -1,30 +1,26 @@
 import httpx
 
-# When running with Docker Compose, use: http://elysia:3000
-# When running locally without Docker, use: http://host.docker.internal:3000
+from pydantic import Field
+
 BASE_URL = "http://elysia:3000"
 
 
 class Tools:
     def __init__(self):
         self.api_url = f"{BASE_URL}/chat"
-        self.name = "maps_search"
-        self.description = (
-            "Use this tool to search for places, restaurants, hotels, or locations. "
-            "Takes a natural language query and returns structured place data."
-        )
-        self.parameters = {
-            "type": "object",
-            "properties": {
-                "query": {
-                    "type": "string",
-                    "description": "The search query to find places. Example: 'Best food in Surabaya' or 'top 5 places to go in Bondowoso'.",
-                }
-            },
-            "required": ["query"],
-        }
 
-    async def invoke(self, query: str = None) -> str:
+    async def maps_search(
+        self,
+        query: str = Field(
+            ...,
+            description="The search query to find places. Example: 'Best food in Surabaya' or 'top 5 places to go in Bondowoso'.",
+        ),
+    ) -> str:
+        """
+        Use this tool to search for places, restaurants, hotels, or locations.
+        Takes a natural language query and returns structured place data.
+        """
+
         if not query:
             return "Error: 'query' is required."
 
@@ -49,15 +45,15 @@ class Tools:
             if not places:
                 return "No places found. Try a different query."
 
-            result = f"## 📍 Search Results\n\n"
+            result = f"## Search Results\n\n"
             result += f"**Query:** {parsed.get('query', 'N/A')} in **{parsed.get('location', 'N/A')}**\n\n"
 
             for i, place in enumerate(places[:5], 1):
                 result += f"### {i}. {place.get('name', 'Unknown')}\n"
-                result += f"- 📍 {place.get('address', 'No address')}\n"
-                result += f"- ⭐ Rating: {place.get('rating', 'N/A')}\n"
-                result += f"- 🔗 [Google Maps]({place.get('mapsUrl', '')})\n"
-                result += f"- 📌 Coordinates: {place.get('lat', '')}, {place.get('lng', '')}\n\n"
+                result += f"- Address: {place.get('address', 'No address')}\n"
+                result += f"- Rating: {place.get('rating', 'N/A')}\n"
+                result += f"- [Google Maps]({place.get('mapsUrl', '')})\n"
+                result += f"- Coordinates: {place.get('lat', '')}, {place.get('lng', '')}\n\n"
 
             return result
 
@@ -67,7 +63,3 @@ class Tools:
             return "Error: Request timed out."
         except Exception as e:
             return f"Error: {str(e)}"
-
-
-def get_tools():
-    return [Tools()]
