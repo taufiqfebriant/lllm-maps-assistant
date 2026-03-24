@@ -2,20 +2,6 @@
 
 A system where a locally running LLM can understand user queries, extract structured intent, and return locations with Google Maps integration.
 
-## Architecture
-
-```
-User Prompt
-   ↓
-Local LLM (Ollama)
-   ↓ (structured JSON)
-Backend API (Bun + ElysiaJS)
-   ↓
-Google Places API
-   ↓
-Formatted Response (locations + map link)
-```
-
 ## Tech Stack
 
 - **Runtime**: Bun
@@ -25,29 +11,15 @@ Formatted Response (locations + map link)
 - **Logging**: LogTape
 - **Rate Limiting**: elysia-rate-limit
 
-## Project Structure
+## Prerequisites
 
-```
-├── src/
-│   ├── index.ts              # Main server entry
-│   └── services/
-│       ├── llm.service.ts    # LLM integration
-│       └── maps.service.ts   # Google Maps integration
-├── .env.example              # Environment variables template
-├── OPEN_WEBUI.md             # Open WebUI setup guide
-├── PLAN.md                   # Execution plan
-└── README.md
-```
+- **Docker** & **Docker Compose** - For containerized services
+- **Ollama** - Must be installed and running locally on port 11434
+- **Google Maps API Key** - Get one from [Google Cloud Console](https://console.cloud.google.com/)
 
 ## Setup
 
-### 1. Clone and Install
-
-```bash
-bun install
-```
-
-### 2. Configure Environment
+### 1. Clone and Configure
 
 Copy `.env.example` to `.env` and configure:
 
@@ -60,20 +32,25 @@ Required variables:
 - `OLLAMA_MODEL` - Model to use (default: qwen3.5:0.8b)
 - `GOOGLE_MAPS_API_KEY` - Your Google Cloud API key
 
-### 3. Start Ollama
+### 2. Start Ollama
+
+Make sure Ollama is running locally:
 
 ```bash
 ollama serve
+# In another terminal:
 ollama pull qwen3.5:0.8b
 ```
 
-### 4. Start Backend
+### 3. Start Services
 
 ```bash
-bun run dev
+docker compose up -d
 ```
 
-Server runs at http://localhost:3000
+Services:
+- **Backend API**: http://localhost:3000
+- **Open WebUI**: http://localhost:3001
 
 ## API Endpoints
 
@@ -81,27 +58,7 @@ Server runs at http://localhost:3000
 |----------|--------|-------------|
 | `/` | GET | Health check |
 | `/health` | GET | Server health status |
-| `/health/llm` | GET | Ollama connectivity check |
-| `/health/maps` | GET | Google Maps API check |
-| `/test/llm` | POST | Test LLM query parsing |
-| `/test/maps` | POST | Test place search |
 | `/chat` | POST | Main chat endpoint |
-
-### /test/llm
-
-```bash
-curl -X POST http://localhost:3000/test/llm \
-  -H "Content-Type: application/json" \
-  -d '{"prompt": "Where should I eat in Surabaya?"}'
-```
-
-### /test/maps
-
-```bash
-curl -X POST http://localhost:3000/test/maps \
-  -H "Content-Type: application/json" \
-  -d '{"query": "restaurant", "location": "Surabaya"}'
-```
 
 ### /chat
 
@@ -118,12 +75,21 @@ curl -X POST http://localhost:3000/chat \
 
 ## Services Status
 
-| Service | Port | Status |
-|---------|------|--------|
-| Backend API (ElysiaJS) | 3000 | Running |
-| Ollama (LLM) | 11434 | Required |
-| Open WebUI (Optional) | 8080 | Optional |
+| Service | Port |
+|---------|------|
+| Backend API (ElysiaJS) | 3000 |
+| Open WebUI | 3001 |
+| Ollama (LLM) | 11434 (local) |
 
-## License
+## Open WebUI Setup
 
-MIT
+### 1. Add Tools
+
+Use the tool defined in [tools/maps_search.py](./tools/maps_search.py) as a **Tools** in Open WebUI. You can add it in http://localhost:3001/workspace/tools
+
+### 2. Configure Model Settings
+
+In the chat controls for your model, set:
+- **System Prompt**: Add "You MUST use the maps_search tool for ANY question about places, restaurants, food, or locations. Never answer from memory. Always call the tool first."
+- **Function Calling**: Native
+- **think (Ollama)**: Off
