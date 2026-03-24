@@ -1,6 +1,8 @@
 import httpx
 
-BASE_URL = "http://host.docker.internal:3000"
+# When running with Docker Compose, use: http://elysia:3000
+# When running locally without Docker, use: http://host.docker.internal:3000
+BASE_URL = "http://elysia:3000"
 
 
 class Tools:

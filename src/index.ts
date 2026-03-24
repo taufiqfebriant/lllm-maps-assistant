@@ -27,10 +27,7 @@ const app = new Elysia()
     })
   )
   .use(cors({
-    origin: true,
-    methods: ["GET", "POST", "OPTIONS", "HEAD"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
-    credentials: true,
+    origin: process.env.OPEN_WEBUI_URL,
   }))
   .onError(({ error, code }) => {
     const errorMessage = error instanceof Error ? error.message : String(error);

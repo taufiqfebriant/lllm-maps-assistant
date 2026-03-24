@@ -1,0 +1,41 @@
+services:
+  elysia:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: elysia
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - OLLAMA_URL=${OLLAMA_URL}
+      - OLLAMA_MODEL=${OLLAMA_MODEL}
+      - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY}
+      - OPEN_WEBUI_URL=${OPEN_WEBUI_URL}
+    volumes:
+      - ./src:/app/src
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: always
+    ports:
+      - "3001:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://172.17.0.1:11434
+    volumes:
+      - open-webui:/app/backend/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      elysia:
+        condition: service_healthy
+
+volumes:
+  open-webui:
