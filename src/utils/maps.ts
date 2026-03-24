@@ -1,5 +1,5 @@
 const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
-const GOOGLE_PLACES_API_URL = "https://maps.googleapis.com/maps/api/place";
+const GOOGLE_PLACES_API_URL = 'https://maps.googleapis.com/maps/api/place';
 
 const MAX_QUERY_LENGTH = 200;
 const MAX_LOCATION_LENGTH = 100;
@@ -9,7 +9,7 @@ function validateInput(query: string, location: string): string | null {
   const trimmedLocation = location.trim();
 
   if (!trimmedQuery || !trimmedLocation) {
-    return "Query and location are required.";
+    return 'Query and location are required.';
   }
 
   if (trimmedQuery.length > MAX_QUERY_LENGTH) {
@@ -67,7 +67,11 @@ function buildMapsUrl(name: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodedName}&query_place_id=`;
 }
 
-export async function searchPlaces(query: string, location: string, maxResults = 5): Promise<MapsResponse> {
+export async function searchPlaces(
+  query: string,
+  location: string,
+  maxResults = 5
+): Promise<MapsResponse> {
   const validationError = validateInput(query, location);
   if (validationError) {
     return {
@@ -80,7 +84,8 @@ export async function searchPlaces(query: string, location: string, maxResults =
   if (!GOOGLE_MAPS_API_KEY) {
     return {
       success: false,
-      error: "Google Maps API key not configured. Set GOOGLE_MAPS_API_KEY in environment.",
+      error:
+        'Google Maps API key not configured. Set GOOGLE_MAPS_API_KEY in environment.',
       code: 503,
     };
   }
@@ -104,41 +109,46 @@ export async function searchPlaces(query: string, location: string, maxResults =
 
     const data = (await response.json()) as GooglePlacesResponse;
 
-    if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
+    if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
       const errorMessages: Record<string, string> = {
-        INVALID_REQUEST: "Invalid request to Google Places API",
-        OVER_QUERY_LIMIT: "Google Places API rate limit exceeded",
-        REQUEST_DENIED: "Google Places API request denied - check API key",
-        UNKNOWN_ERROR: "Unknown error from Google Places API",
-        ZERO_RESULTS: "No results found for the query",
+        INVALID_REQUEST: 'Invalid request to Google Places API',
+        OVER_QUERY_LIMIT: 'Google Places API rate limit exceeded',
+        REQUEST_DENIED: 'Google Places API request denied - check API key',
+        UNKNOWN_ERROR: 'Unknown error from Google Places API',
+        ZERO_RESULTS: 'No results found for the query',
       };
       return {
         success: false,
-        error: errorMessages[data.status] || `Google Places API returned status: ${data.status}`,
+        error:
+          errorMessages[data.status] ||
+          `Google Places API returned status: ${data.status}`,
         code: 502,
       };
     }
 
-    const places: PlaceResult[] = data.results.slice(0, maxResults).map((place) => {
-      const lat = place.geometry.location.lat;
-      const lng = place.geometry.location.lng;
-      const name = place.name;
+    const places: PlaceResult[] = data.results
+      .slice(0, maxResults)
+      .map((place) => {
+        const lat = place.geometry.location.lat;
+        const lng = place.geometry.location.lng;
+        const name = place.name;
 
-      const mapsUrl = buildMapsUrl(name);
+        const mapsUrl = buildMapsUrl(name);
 
-      return {
-        name,
-        lat,
-        lng,
-        mapsUrl,
-        address: place.formatted_address,
-        rating: place.rating,
-      };
-    });
+        return {
+          name,
+          lat,
+          lng,
+          mapsUrl,
+          address: place.formatted_address,
+          rating: place.rating,
+        };
+      });
 
     return { success: true, data: places };
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
     return {
       success: false,
       error: `Maps service error: ${errorMessage}`,

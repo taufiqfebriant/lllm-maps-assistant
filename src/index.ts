@@ -1,23 +1,23 @@
-import { Elysia } from "elysia";
-import cors from "@elysiajs/cors";
-import { rateLimit } from "elysia-rate-limit";
-import { configure, getConsoleSink } from "@logtape/logtape";
-import { elysiaLogger } from "@logtape/elysia";
-import { chatRoutes } from "./routes/chat";
+import { Elysia } from 'elysia';
+import cors from '@elysiajs/cors';
+import { rateLimit } from 'elysia-rate-limit';
+import { configure, getConsoleSink } from '@logtape/logtape';
+import { elysiaLogger } from '@logtape/elysia';
+import { chatRoutes } from './routes/chat';
 
 await configure({
   sinks: { console: getConsoleSink() },
   loggers: [
-    { category: ["app"], sinks: ["console"], lowestLevel: "info" },
-    { category: ["elysia"], sinks: ["console"], lowestLevel: "info" },
+    { category: ['app'], sinks: ['console'], lowestLevel: 'info' },
+    { category: ['elysia'], sinks: ['console'], lowestLevel: 'info' },
   ],
 });
 
 const app = new Elysia()
   .use(
     elysiaLogger({
-      category: ["elysia"],
-      format: "dev",
+      category: ['elysia'],
+      format: 'dev',
     })
   )
   .use(
@@ -26,9 +26,11 @@ const app = new Elysia()
       duration: 60000,
     })
   )
-  .use(cors({
-    origin: process.env.OPEN_WEBUI_URL,
-  }))
+  .use(
+    cors({
+      origin: process.env.OPEN_WEBUI_URL,
+    })
+  )
   .onError(({ error, code }) => {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(`[Error] ${code}: ${errorMessage}`);
@@ -38,12 +40,14 @@ const app = new Elysia()
       code: 500,
     };
   })
-  .get("/health", () => ({
-    status: "healthy",
+  .get('/health', () => ({
+    status: 'healthy',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
   }))
   .use(chatRoutes)
   .listen(3000);
 
-console.log(`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`);
+console.log(
+  `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
+);
