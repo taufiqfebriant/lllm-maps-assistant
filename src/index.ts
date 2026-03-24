@@ -3,7 +3,7 @@ import cors from "@elysiajs/cors";
 import { rateLimit } from "elysia-rate-limit";
 import { configure, getConsoleSink } from "@logtape/logtape";
 import { elysiaLogger } from "@logtape/elysia";
-import { chatRoutes } from "./routes/chat/index.post";
+import { chatRoutes } from "./routes/chat";
 
 await configure({
   sinks: { console: getConsoleSink() },

@@ -1,9 +1,9 @@
 import { Elysia, t } from "elysia";
 import { searchPlaces } from "../../utils/maps";
 
-export const chatRoutes = new Elysia()
+export const postRoute = new Elysia()
   .post(
-    "/chat",
+    "/",
     async ({ body }: { body: { prompt: string } }) => {
       const prompt = body.prompt;
 
