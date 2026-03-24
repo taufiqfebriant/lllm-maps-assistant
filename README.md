@@ -6,7 +6,7 @@ A system where a locally running LLM can understand user queries, extract struct
 
 - **Runtime**: Bun
 - **Framework**: ElysiaJS
-- **LLM**: Ollama (qwen3.5:0.8b)
+- **LLM**: Ollama (qwen3.5:4b)
 - **Maps**: Google Places API
 - **Logging**: LogTape
 - **Rate Limiting**: elysia-rate-limit
@@ -29,7 +29,7 @@ cp .env.example .env
 
 Required variables:
 - `OLLAMA_URL` - Ollama server URL (default: http://localhost:11434)
-- `OLLAMA_MODEL` - Model to use (default: qwen3.5:0.8b)
+- `OLLAMA_MODEL` - Model to use (default: qwen3.5:4b)
 - `GOOGLE_MAPS_API_KEY` - Your Google Cloud API key
 
 ### 2. Start Ollama
@@ -39,7 +39,7 @@ Make sure Ollama is running locally:
 ```bash
 ollama serve
 # In another terminal:
-ollama pull qwen3.5:0.8b
+ollama pull qwen3.5:4b
 ```
 
 ### 3. Start Services
