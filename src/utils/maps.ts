@@ -1,14 +1,33 @@
-const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY || "DUMMY_API_KEY_FOR_DEV";
+const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
 const GOOGLE_PLACES_API_URL = "https://maps.googleapis.com/maps/api/place";
+
+const MAX_QUERY_LENGTH = 200;
+const MAX_LOCATION_LENGTH = 100;
+
+function validateInput(query: string, location: string): string | null {
+  const trimmedQuery = query.trim();
+  const trimmedLocation = location.trim();
+
+  if (!trimmedQuery || !trimmedLocation) {
+    return "Query and location are required.";
+  }
+
+  if (trimmedQuery.length > MAX_QUERY_LENGTH) {
+    return `Query too long. Maximum ${MAX_QUERY_LENGTH} characters.`;
+  }
+
+  if (trimmedLocation.length > MAX_LOCATION_LENGTH) {
+    return `Location too long. Maximum ${MAX_LOCATION_LENGTH} characters.`;
+  }
+
+  return null;
+}
 
 export interface PlaceResult {
   name: string;
   lat: number;
   lng: number;
   mapsUrl: string;
-  embedUrl?: string;
-  staticMapUrl?: string;
-  htmlSnippet?: string;
   address?: string;
   rating?: number;
 }
@@ -43,29 +62,22 @@ interface GooglePlacesResponse {
   status: string;
 }
 
-const apiKey = GOOGLE_MAPS_API_KEY;
-
-function buildMapsUrl(lat: number, lng: number, name: string): string {
+function buildMapsUrl(name: string): string {
   const encodedName = encodeURIComponent(name);
   return `https://www.google.com/maps/search/?api=1&query=${encodedName}&query_place_id=`;
 }
 
-function buildEmbedUrl(lat: number, lng: number, name: string): string {
-  const encodedName = encodeURIComponent(name);
-  return `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodedName}&center=${lat},${lng}&zoom=15`;
-}
-
-function buildStaticMapUrl(lat: number, lng: number, name: string): string {
-  const encodedName = encodeURIComponent(name);
-  return `https://maps.googleapis.com/maps/api/staticmap?center=${lat},${lng}&zoom=15&size=600x300&markers=color:red%7C${lat},${lng}&key=${apiKey}`;
-}
-
-function buildHtmlSnippet(embedUrl: string): string {
-  return `<iframe width="100%" height="250" style="border:0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="${embedUrl}"></iframe>`;
-}
-
 export async function searchPlaces(query: string, location: string, maxResults = 5): Promise<MapsResponse> {
-  if (!apiKey || apiKey === "DUMMY_API_KEY_FOR_DEV") {
+  const validationError = validateInput(query, location);
+  if (validationError) {
+    return {
+      success: false,
+      error: validationError,
+      code: 400,
+    };
+  }
+
+  if (!GOOGLE_MAPS_API_KEY) {
     return {
       success: false,
       error: "Google Maps API key not configured. Set GOOGLE_MAPS_API_KEY in environment.",
@@ -74,11 +86,11 @@ export async function searchPlaces(query: string, location: string, maxResults =
   }
 
   try {
-    const searchQuery = `${query} in ${location}`;
+    const searchQuery = `${query.trim()} in ${location.trim()}`;
     const encodedQuery = encodeURIComponent(searchQuery);
 
     const response = await fetch(
-      `${GOOGLE_PLACES_API_URL}/textsearch/json?query=${encodedQuery}&key=${apiKey}`
+      `${GOOGLE_PLACES_API_URL}/textsearch/json?query=${encodedQuery}&key=${GOOGLE_MAPS_API_KEY}`
     );
 
     if (!response.ok) {
@@ -112,19 +124,13 @@ export async function searchPlaces(query: string, location: string, maxResults =
       const lng = place.geometry.location.lng;
       const name = place.name;
 
-      const mapsUrl = buildMapsUrl(lat, lng, name);
-      const embedUrl = buildEmbedUrl(lat, lng, name);
-      const staticMapUrl = buildStaticMapUrl(lat, lng, name);
-      const htmlSnippet = buildHtmlSnippet(embedUrl);
+      const mapsUrl = buildMapsUrl(name);
 
       return {
         name,
         lat,
         lng,
         mapsUrl,
-        embedUrl,
-        staticMapUrl,
-        htmlSnippet,
         address: place.formatted_address,
         rating: place.rating,
       };

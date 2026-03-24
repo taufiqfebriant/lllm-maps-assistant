@@ -57,11 +57,7 @@ class Tools:
                 result += f"- 📍 {place.get('address', 'No address')}\n"
                 result += f"- ⭐ Rating: {place.get('rating', 'N/A')}\n"
                 result += f"- 🔗 [Google Maps]({place.get('mapsUrl', '')})\n"
-
-                if i == 1 and place.get('staticMapUrl'):
-                    result += f"\n![Map]({place.get('staticMapUrl')})\n\n"
-                else:
-                    result += "\n"
+                result += f"- 📌 Coordinates: {place.get('lat', '')}, {place.get('lng', '')}\n\n"
 
             return result
 
