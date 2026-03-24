@@ -81,6 +81,14 @@ curl -X POST http://localhost:3000/chat \
 | Open WebUI | 3001 |
 | Ollama (LLM) | 11434 (local) |
 
+## Prompt Examples
+
+If prompts like "top 5 places to go or eat in Bondowoso" aren't working, explicitly mention the tool:
+
+```
+top 5 places to go or eat in Bondowoso? use "maps_search" tool please
+```
+
 ## Open WebUI Setup
 
 ### 1. Add Tools
