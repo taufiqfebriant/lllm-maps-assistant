@@ -109,20 +109,31 @@ const app = new Elysia()
   .post(
     "/chat",
     async ({ body }) => {
-      const llmResult = await llmService.parseLocationQuery(body.prompt);
+      const prompt = body.prompt;
 
-      if (!llmResult.success) {
+      let query: string;
+      let location: string;
+
+      const inMatch = prompt.match(/\s+in\s+(.+)$/i);
+      if (inMatch) {
+        const parts = prompt.split(/\s+in\s+/i);
+        query = parts[0].replace(/^(find|search|show|get|where|best)\s+/i, "").trim();
+        location = inMatch[1].trim();
+      } else {
+        const words = prompt.split(" ");
+        location = words.pop() || "";
+        query = words.join(" ") || prompt;
+      }
+
+      if (!query || !location) {
         return {
           success: false,
-          error: llmResult.error,
-          code: llmResult.code,
+          error: "Could not parse query and location. Try format: 'restaurants in Surabaya'",
+          code: 400,
         };
       }
 
-      const mapsResult = await mapsService.searchPlaces(
-        llmResult.data.query,
-        llmResult.data.location
-      );
+      const mapsResult = await mapsService.searchPlaces(query, location);
 
       if (!mapsResult.success) {
         return {
@@ -135,7 +146,7 @@ const app = new Elysia()
       return {
         success: true,
         data: {
-          parsed: llmResult.data,
+          parsed: { query, location, type: "general" },
           places: mapsResult.data,
         },
       };

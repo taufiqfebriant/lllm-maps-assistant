@@ -1,5 +1,5 @@
 const OLLAMA_URL = process.env.OLLAMA_URL || "http://localhost:11434";
-const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "qwen3.5:0.8b";
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "qwen3.5:4b";
 
 export interface LocationQuery {
   query: string;
@@ -66,6 +66,7 @@ export class LLMService {
           system: SYSTEM_PROMPT,
           stream: false,
           format: "json",
+          think: false,
         }),
       });
 
