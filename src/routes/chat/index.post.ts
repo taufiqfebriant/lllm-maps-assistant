@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia";
-import { mapsService } from "../../services/maps.service";
+import { searchPlaces } from "../../utils/maps";
 
 export const chatRoutes = new Elysia()
   .post(
@@ -29,7 +29,7 @@ export const chatRoutes = new Elysia()
         };
       }
 
-      const mapsResult = await mapsService.searchPlaces(query, location);
+      const mapsResult = await searchPlaces(query, location);
 
       if (!mapsResult.success) {
         return {
