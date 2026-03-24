@@ -16,21 +16,21 @@ class Tools:
         self.parameters = {
             "type": "object",
             "properties": {
-                "prompt": {
+                "query": {
                     "type": "string",
-                    "description": "Search query like 'Best food in Surabaya'",
+                    "description": "The search query to find places. Example: 'Best food in Surabaya' or 'top 5 places to go in Bondowoso'.",
                 }
             },
-            "required": ["prompt"],
+            "required": ["query"],
         }
 
-    async def invoke(self, prompt: str) -> str:
-        if not prompt:
-            return "Error: 'prompt' is required."
+    async def invoke(self, query: str = None) -> str:
+        if not query:
+            return "Error: 'query' is required."
 
         try:
             async with httpx.AsyncClient(timeout=60.0) as client:
-                response = await client.post(self.api_url, json={"prompt": prompt})
+                response = await client.post(self.api_url, json={"prompt": query})
 
             if response.status_code != 200:
                 return f"API Error: Status {response.status_code}"
@@ -56,7 +56,12 @@ class Tools:
                 result += f"### {i}. {place.get('name', 'Unknown')}\n"
                 result += f"- 📍 {place.get('address', 'No address')}\n"
                 result += f"- ⭐ Rating: {place.get('rating', 'N/A')}\n"
-                result += f"- 🔗 [Google Maps]({place.get('mapsUrl', '')})\n\n"
+                result += f"- 🔗 [Google Maps]({place.get('mapsUrl', '')})\n"
+
+                if i == 1 and place.get('staticMapUrl'):
+                    result += f"\n![Map]({place.get('staticMapUrl')})\n\n"
+                else:
+                    result += "\n"
 
             return result
 
