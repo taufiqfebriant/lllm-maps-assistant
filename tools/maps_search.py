@@ -45,15 +45,15 @@ class Tools:
             if not places:
                 return "No places found. Try a different query."
 
-            result = f"## Search Results\n\n"
+            result = f"## 📍 Search Results\n\n"
             result += f"**Query:** {parsed.get('query', 'N/A')} in **{parsed.get('location', 'N/A')}**\n\n"
 
             for i, place in enumerate(places[:5], 1):
                 result += f"### {i}. {place.get('name', 'Unknown')}\n"
-                result += f"- Address: {place.get('address', 'No address')}\n"
-                result += f"- Rating: {place.get('rating', 'N/A')}\n"
-                result += f"- [Google Maps]({place.get('mapsUrl', '')})\n"
-                result += f"- Coordinates: {place.get('lat', '')}, {place.get('lng', '')}\n\n"
+                result += f"- 📍 {place.get('address', 'No address')}\n"
+                result += f"- ⭐ Rating: {place.get('rating', 'N/A')}\n"
+                result += f"- 🔗 [Google Maps]({place.get('mapsUrl', '')})\n"
+                result += f"- 📌 Coordinates: {place.get('lat', '')}, {place.get('lng', '')}\n\n"
 
             return result
 
