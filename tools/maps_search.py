@@ -55,6 +55,8 @@ class Tools:
                 result += f"- 🔗 [Google Maps]({place.get('mapsUrl', '')})\n"
                 result += f"- 📌 Coordinates: {place.get('lat', '')}, {place.get('lng', '')}\n\n"
 
+            result += "\n**Important:** Please preserve all Google Maps links as clickable markdown links like `[Google Maps](url)` in your response. Do not remove or reformat the links."
+
             return result
 
         except httpx.ConnectError:
